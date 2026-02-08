@@ -1,0 +1,83 @@
+body {
+  font-family: 'Arial', sans-serif;
+  text-align: center;
+  background: linear-gradient(135deg, #0d0d0d, #1a1a1a);
+  color: #fff;
+}
+
+h1 {
+  margin-top: 20px;
+  font-size: 2.5em;
+  color: #ffcc00;
+  text-shadow: 0 0 10px #ffcc00, 0 0 20px #ff6600;
+}
+
+#tabs button {
+  margin: 5px;
+  padding: 10px 20px;
+  font-size: 1.2em;
+  cursor: pointer;
+  border-radius: 8px;
+  border: none;
+  background: #ff6600;
+  color: #fff;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+#tabs button:hover {
+  background: #ff8533;
+  box-shadow: 0 0 10px #ff6600, 0 0 20px #ffcc00;
+}
+
+#wheel {
+  margin: 40px auto;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 10px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5em;
+  font-weight: bold;
+  background: conic-gradient(
+    #ff0000 0deg 60deg,
+    #00ff00 60deg 120deg,
+    #0000ff 120deg 180deg,
+    #ff00ff 180deg 240deg,
+    #00ffff 240deg 300deg,
+    #ffff00 300deg 360deg
+  );
+  color: #fff;
+  transition: transform 0.8s ease-out;
+  box-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+}
+
+.ruiner {
+  background: crimson !important;
+  color: white;
+  text-shadow: 0 0 10px #ff0000, 0 0 20px #ff3333;
+}
+
+.normal {
+  background: green !important;
+  color: white;
+  text-shadow: 0 0 10px #00ff00, 0 0 20px #33ff33;
+}
+
+#controls button {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 1.2em;
+  cursor: pointer;
+  border-radius: 8px;
+  border: none;
+  background: #444;
+  color: #fff;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+#controls button:hover {
+  background: #666;
+  box-shadow: 0 0 10px #00ffff, 0 0 20px #00ffcc;
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Ruiner Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Ruiner Game 🎲</h1>
+
+  <div id="tabs">
+    <button onclick="openPlayer(1)">Игрок 1</button>
+    <button onclick="openPlayer(2)">Игрок 2</button>
+    <button onclick="openPlayer(3)">Игрок 3</button>
+    <button onclick="openPlayer(4)">Игрок 4</button>
+    <button onclick="openPlayer(5)">Игрок 5</button>
+    <button onclick="openPlayer(6)">Игрок 6</button>
+  </div>
+
+  <div id="player-screen">
+    <h2 id="player-title">Выберите игрока</h2>
+    <div id="wheel">Ожидание...</div>
+    <div id="controls"></div>
+  </div>
+
+  <!-- Звуки -->
+  <audio id="spin-sound" src="https://actions.google.com/sounds/v1/household/wood_clock_tick.ogg" loop></audio>
+  <audio id="win-sound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+  <audio id="lose-sound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+
+  <!-- Firebase SDK v9 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYkLYbmyJiukrsdvlvUlNzWzbajvEsxF4",
+      authDomain: "ruiner-game.firebaseapp.com",
+      projectId: "ruiner-game",
+      storageBucket: "ruiner-game.firebasestorage.app",
+      messagingSenderId: "247958521187",
+      appId: "1:247958521187:web:166645ca92096f81edbf56",
+      measurementId: "G-CRFLWXCHH2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // глобальные переменные
+    let currentPlayer = null;
+    let locked = false;
+    let ruiner = null;
+
+    window.openPlayer = function(num) {
+      if (locked && currentPlayer !== num) {
+        alert("Вкладки заблокированы!");
+        return;
+      }
+      currentPlayer = num;
+      document.getElementById("player-title").innerText = "Игрок " + num;
+      resetWheel();
+
+      const controls = document.getElementById("controls");
+      controls.innerHTML = "";
+
+      if (num === 1) {
+        const rollBtn = document.createElement("button");
+        rollBtn.innerText = "КРУТЬ";
+        rollBtn.onclick = rollRuiner;
+        controls.appendChild(rollBtn);
+
+        const lockBtn = document.createElement("button");
+        lockBtn.innerText = locked ? "Разблокировать вкладки" : "Заблокировать вкладки";
+        lockBtn.onclick = toggleLock;
+        controls.appendChild(lockBtn);
+      }
+    }
+
+    function resetWheel() {
+      const wheel = document.getElementById("wheel");
+      wheel.style.transform = "rotate(0deg)";
+      wheel.innerText = "Ожидание...";
+      wheel.className = "";
+    }
+
+    function rollRuiner() {
+      ruiner = Math.floor(Math.random() * 6) + 1;
+      set(ref(db, "game/currentRuiner"), ruiner);
+    }
+
+    // слушатель для всех игроков
+    onValue(ref(db, "game/currentRuiner"), snapshot => {
+      const value = snapshot.val();
+      if (value !== null) {
+        ruiner = value;
+        showResult();
+      }
+    });
+
+    function showResult() {
+      const wheel = document.getElementById("wheel");
+      wheel.innerText = "";
+      wheel.className = "";
+
+      const spinSound = document.getElementById("spin-sound");
+      spinSound.play();
+
+      const spin = 360 + Math.floor(Math.random() * 360);
+      wheel.style.transform = `rotate(${spin}deg)`;
+
+      setTimeout(() => {
+        spinSound.pause();
+        spinSound.currentTime = 0;
+
+        if (currentPlayer === ruiner) {
+          wheel.innerText = "ТЫ РУИНИШЬ!";
+          wheel.className = "ruiner";
+          document.getElementById("lose-sound").play();
+        } else {
+          wheel.innerText = "ТЫ НОРМ!";
+          wheel.className = "normal";
+          document.getElementById("win-sound").play();
+        }
+        wheel.style.transform = "rotate(0deg)";
+      }, 800);
+    }
+
+    function toggleLock() {
+      locked = !locked;
+      openPlayer(1);
+    }
+  </script>
+</body>
+</html>
