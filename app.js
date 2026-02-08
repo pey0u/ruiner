@@ -1,3 +1,5 @@
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+
 let currentPlayer = null;
 let locked = false;
 let ruiner = null;
@@ -24,6 +26,11 @@ function openPlayer(num) {
     lockBtn.innerText = locked ? "Разблокировать вкладки" : "Заблокировать вкладки";
     lockBtn.onclick = toggleLock;
     controls.appendChild(lockBtn);
+
+    const resetBtn = document.createElement("button");
+    resetBtn.innerText = "Новая игра";
+    resetBtn.onclick = resetGame;
+    controls.appendChild(resetBtn);
   }
 }
 
@@ -34,17 +41,20 @@ function resetWheel() {
   wheel.className = "";
 }
 
+// Игрок 1 запускает кручение
 function rollRuiner() {
   ruiner = Math.floor(Math.random() * 6) + 1;
-  // записываем результат в Firebase
-  db.ref("game/currentRuiner").set(ruiner);
+  set(ref(db, "game/spin"), {
+    ruiner: ruiner,
+    timestamp: Date.now()
+  });
 }
 
-// слушатель для всех игроков
-db.ref("game/currentRuiner").on("value", snapshot => {
-  const value = snapshot.val();
-  if (value !== null) {
-    ruiner = value;
+// Слушатель для всех игроков
+onValue(ref(db, "game/spin"), snapshot => {
+  const data = snapshot.val();
+  if (data) {
+    ruiner = data.ruiner;
     showResult();
   }
 });
@@ -77,7 +87,23 @@ function showResult() {
   }, 800);
 }
 
+// Блокировка вкладок
 function toggleLock() {
   locked = !locked;
-  openPlayer(1);
+  set(ref(db, "game/locked"), locked);
+}
+
+// Слушатель блокировки
+onValue(ref(db, "game/locked"), snapshot => {
+  const value = snapshot.val();
+  if (value !== null) {
+    locked = value;
+  }
+});
+
+// Сброс игры
+function resetGame() {
+  set(ref(db, "game/spin"), null);
+  set(ref(db, "game/locked"), false);
+  resetWheel();
 }
